@@ -1,0 +1,55 @@
+# JobFlow 本地 PostgreSQL
+#
+# 用法（在本目录执行）：
+#   docker compose up -d
+#   docker compose ps
+#   docker compose logs -f postgres
+#   docker compose down        # 停止容器，保留数据
+#   docker compose down -v     # 停止容器并删除数据（谨慎）
+#
+# 默认连接信息：
+#   host     = 127.0.0.1
+#   port     = 5432
+#   database = jobflow
+#   username = jobflow
+#   password = jobflow_local_dev
+#
+# 如需覆盖默认值，复制 .env.example 为 .env 后修改。
+# 注意：POSTGRES_* 初始化参数只在数据卷首次创建时生效；
+# 修改库名、用户名或密码后，需要删除旧数据卷或手动执行 ALTER。
+
+name: jobflow
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: jobflow-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jobflow}
+      POSTGRES_USER: ${POSTGRES_USER:-jobflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobflow_local_dev}
+      # 首次初始化时使用 UTF-8；C locale 保证跨平台行为一致
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+      TZ: UTC
+
+    ports:
+      # 只绑定本机，符合项目“仅本机访问、无远程访问”的安全边界
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+    volumes:
+      - jobflow-postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+    shm_size: 256mb
+
+volumes:
+  jobflow-postgres-data:
+    name: jobflow-postgres-data

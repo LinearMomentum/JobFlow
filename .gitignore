@@ -1,0 +1,41 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Environment
+.env
+.env.local
+
+# Runtime data
+data/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Tool-generated local logs
+.github/modernize/
+
+# Import scripts: downloaded sources, generated outputs, samples, caches
+scripts/**/downloads/
+scripts/**/output/
+scripts/**/samples/
+scripts/**/cache/
+scripts/**/__pycache__/
+*.py[cod]
+
+# Backend
+backend/target/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/.vite/
+*.tsbuildinfo
+
+# Logs
+*.log
