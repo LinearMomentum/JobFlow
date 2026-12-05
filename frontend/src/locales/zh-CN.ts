@@ -34,6 +34,7 @@ export default {
     rounds: '面试轮次',
     reverse: '逆质问',
     interview: '面试记录与复盘',
+    review: '复盘详情',
     aiRecords: 'AI 生成记录',
     mock: '模拟面试',
     mockSession: '模拟面试进行',
@@ -99,7 +100,8 @@ export default {
     roundDetail: {
       back: '返回轮次',
       reverse: '逆质问',
-      interview: '面试记录与复盘'
+      interview: '面试记录与复盘',
+      review: '复盘详情'
     },
     reverse: {
       currentTitle: '本轮逆质问',
@@ -225,6 +227,8 @@ export default {
       generateReviewConfirm: '重新生成会覆盖当前复盘内容。确定继续吗？',
       generateFailed: '生成复盘失败',
       qaRequiredForReview: '先添加至少一条问答，才能生成复盘。',
+      reviewEmptyDetail: '还没有复盘内容',
+      reviewEmptyDetailHint: '添加至少一条问答并生成复盘后，可在这里阅读完整内容。',
       generatedAt: '生成时间：{time}',
       translationTitle: '日语翻译',
       translationHint: '手动触发；问题和回答都会翻译为日语，生成后可编辑保存。',
@@ -234,6 +238,9 @@ export default {
       retranslateConfirm: '重新翻译会覆盖已有日语内容。确定继续吗？',
       translationGenerated: '日语翻译已生成',
       translationEmpty: '还没有日语翻译',
+      translationReady: '已翻译',
+      translationDetailHint: '将本轮问答的日语翻译合并为一段长文本，便于阅读。',
+      translationDetailEmptyHint: '先在「面试记录与复盘」中生成日语翻译。',
       jpQuestion: '日语问题',
       jpAnswer: '日语回答',
       saveTranslation: '保存翻译',

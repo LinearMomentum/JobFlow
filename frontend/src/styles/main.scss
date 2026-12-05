@@ -363,6 +363,27 @@ a {
   font-size: 12px;
 }
 
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.review-detail-content {
+  margin-top: 12px;
+  padding: 20px 24px;
+  min-height: 240px;
+  border: 1px solid var(--jf-border);
+  border-radius: 12px;
+  background: #fbfcff;
+  color: var(--jf-text-soft);
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

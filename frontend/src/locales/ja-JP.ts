@@ -34,6 +34,7 @@ export default {
     rounds: '面接ラウンド',
     reverse: '逆質問',
     interview: '面接記録と振り返り',
+    review: '振り返り詳細',
     aiRecords: 'AI 生成記録',
     mock: '模擬面接',
     mockSession: '模擬面接の実施',
@@ -99,7 +100,8 @@ export default {
     roundDetail: {
       back: 'ラウンド一覧へ戻る',
       reverse: '逆質問',
-      interview: '面接記録と振り返り'
+      interview: '面接記録と振り返り',
+      review: '振り返り詳細'
     },
     reverse: {
       currentTitle: '今回の逆質問',
@@ -225,6 +227,8 @@ export default {
       generateReviewConfirm: '再生成すると現在の振り返りが上書きされます。続行しますか？',
       generateFailed: '振り返りの生成に失敗しました',
       qaRequiredForReview: '振り返りを生成するには Q&A を 1 件以上追加してください。',
+      reviewEmptyDetail: '表示できる振り返りがまだありません',
+      reviewEmptyDetailHint: 'Q&A を 1 件以上追加して振り返りを生成すると、ここで全文を読めます。',
       generatedAt: '生成日時：{time}',
       translationTitle: '日本語翻訳',
       translationHint: '手動で実行します。質問と回答の両方を日本語に翻訳し、生成後に編集・保存できます。',
@@ -234,6 +238,9 @@ export default {
       retranslateConfirm: '再翻訳すると既存の日本語内容が上書きされます。続行しますか？',
       translationGenerated: '日本語翻訳を生成しました',
       translationEmpty: '日本語翻訳はまだありません',
+      translationReady: '翻訳済み',
+      translationDetailHint: '今回の Q&A の日本語翻訳を 1 つの長文にまとめて表示します。',
+      translationDetailEmptyHint: '先に「面接記録と振り返り」で日本語翻訳を生成してください。',
       jpQuestion: '日本語の質問',
       jpAnswer: '日本語の回答',
       saveTranslation: '翻訳を保存',

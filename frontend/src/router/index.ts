@@ -59,6 +59,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'page.interview' }
       },
       {
+        path: 'projects/:id(\\d+)/rounds/:roundId(\\d+)/review',
+        name: 'round-review',
+        component: () => import('@/views/projects/RoundReviewView.vue'),
+        meta: { titleKey: 'page.review' }
+      },
+      {
         path: 'projects/:id(\\d+)/ai-records',
         name: 'project-ai-records',
         component: () => import('@/views/projects/ProjectAiRecordsView.vue'),

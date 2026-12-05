@@ -6,7 +6,7 @@ import type { Project, Round } from '@/types/project'
 import { formatDate } from '@/utils/date'
 import { roundStatusTagType } from '@/utils/project'
 
-type TabName = 'reverse' | 'interview'
+type TabName = 'reverse' | 'interview' | 'review'
 
 const props = defineProps<{
   project: Project
@@ -19,7 +19,7 @@ const { t } = useI18n()
 
 function onTabChange(name: string | number) {
   const tab = String(name)
-  if (tab !== 'reverse' && tab !== 'interview') {
+  if (tab !== 'reverse' && tab !== 'interview' && tab !== 'review') {
     return
   }
   router.push(`/projects/${props.project.id}/rounds/${props.round.id}/${tab}`)
@@ -56,6 +56,7 @@ function onTabChange(name: string | number) {
     <el-tabs :model-value="activeTab" class="project-tabs" @tab-change="onTabChange">
       <el-tab-pane :label="t('projects.roundDetail.reverse')" name="reverse" />
       <el-tab-pane :label="t('projects.roundDetail.interview')" name="interview" />
+      <el-tab-pane :label="t('projects.roundDetail.review')" name="review" />
     </el-tabs>
   </section>
 </template>
