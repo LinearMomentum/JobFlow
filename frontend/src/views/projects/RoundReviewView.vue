@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -60,7 +60,14 @@ function applyReview(data: RoundReview | null) {
   editing.value = false
 }
 
+// A route can be reused, even for A -> B -> A while requests are in flight.
+let revision = 0
+
 async function load() {
+  const current = ++revision
+  generatingReview.value = false
+  savingReview.value = false
+  applyReview(null)
   loading.value = true
   loadError.value = ''
   try {
@@ -71,17 +78,19 @@ async function load() {
       interviewApi.listQa(projectId.value, roundId.value),
       aiApi.getConfig().catch(() => null)
     ])
+    if (current !== revision) return
     project.value = projectData
     round.value = roundData
     aiConfig.value = config
     qaItems.value = qaList
     applyReview(reviewData)
   } catch (error) {
+    if (current !== revision) return
     loadError.value = errorMessage(error, t('projects.messages.loadFailed'))
     project.value = null
     round.value = null
   } finally {
-    loading.value = false
+    if (current === revision) loading.value = false
   }
 }
 
@@ -100,6 +109,7 @@ function cancelEdit() {
 }
 
 async function generateReview() {
+  const current = revision
   if (!canGenerateReview.value) {
     return
   }
@@ -118,15 +128,18 @@ async function generateReview() {
       return
     }
   }
+  if (current !== revision) return
   generatingReview.value = true
   try {
     const generated = await interviewApi.generateReview(projectId.value, roundId.value)
+    if (current !== revision) return
     applyReview(generated)
     ElMessage.success(t('projects.interview.reviewGenerateSuccess'))
   } catch (error) {
+    if (current !== revision) return
     ElMessage.error(errorMessage(error, t('projects.interview.generateFailed')))
   } finally {
-    generatingReview.value = false
+    if (current === revision) generatingReview.value = false
   }
 }
 
@@ -135,6 +148,7 @@ async function saveReview() {
     ElMessage.warning(t('projects.interview.reviewRequired'))
     return
   }
+  const current = revision
   savingReview.value = true
   try {
     const saved = await interviewApi.updateReview(
@@ -142,16 +156,18 @@ async function saveReview() {
       roundId.value,
       reviewContent.value
     )
+    if (current !== revision) return
     applyReview(saved)
     ElMessage.success(t('projects.interview.reviewSaved'))
   } catch (error) {
+    if (current !== revision) return
     ElMessage.error(errorMessage(error, t('projects.messages.saveFailed')))
   } finally {
-    savingReview.value = false
+    if (current === revision) savingReview.value = false
   }
 }
 
-onBeforeRouteLeave(async () => {
+async function confirmDiscard() {
   if (!reviewDirty.value) {
     return true
   }
@@ -169,10 +185,16 @@ onBeforeRouteLeave(async () => {
   } catch {
     return false
   }
-})
+}
 
-watch([projectId, roundId], load)
-onMounted(load)
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate((to, from) => {
+  if (to.params.id !== from.params.id || to.params.roundId !== from.params.roundId) {
+    return confirmDiscard()
+  }
+})
+watch([projectId, roundId], load, { immediate: true })
+onUnmounted(() => { revision++ })
 </script>
 
 <template>
@@ -186,7 +208,7 @@ onMounted(load)
       </template>
     </el-result>
 
-    <div v-else-if="loading && !round" v-loading="loading" class="detail-loading" />
+    <div v-else-if="loading" v-loading="loading" class="detail-loading" />
 
     <template v-else-if="project && round">
       <RoundDetailHeader :project="project" :round="round" active-tab="review" />
@@ -227,6 +249,7 @@ onMounted(load)
                 v-if="review && !editing"
                 link
                 type="primary"
+                :disabled="generatingReview"
                 @click="startEdit"
               >
                 {{ t('common.edit') }}
@@ -242,6 +265,7 @@ onMounted(load)
             v-model="reviewContent"
             type="textarea"
             :rows="16"
+            :disabled="savingReview"
             maxlength="100000"
             :placeholder="t('projects.interview.reviewPlaceholder')"
           />
@@ -249,7 +273,7 @@ onMounted(load)
             <el-button type="primary" :loading="savingReview" @click="saveReview">
               {{ t('projects.interview.saveReview') }}
             </el-button>
-            <el-button @click="cancelEdit">{{ t('common.cancel') }}</el-button>
+            <el-button :disabled="savingReview" @click="cancelEdit">{{ t('common.cancel') }}</el-button>
           </div>
         </template>
 
