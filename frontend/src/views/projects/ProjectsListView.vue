@@ -6,9 +6,9 @@ import { useI18n } from 'vue-i18n'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { projectApi } from '@/api/projects'
 import type { ProjectListItem, ProjectTypeFilter } from '@/types/project'
-import { formatDate, formatDateTime } from '@/utils/date'
+import { formatInterview, formatDateTime } from '@/utils/date'
 import { errorMessage } from '@/utils/error'
-import { projectTypeTagType } from '@/utils/project'
+import { formatAddressArea, projectTypeTagType } from '@/utils/project'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -150,6 +150,9 @@ onMounted(load)
         class="project-table"
         @row-click="openProject"
       >
+        <el-table-column :label="t('projects.table.number')" width="70" align="center">
+          <template #default="{ $index }">{{ (filters.page - 1) * filters.pageSize + $index + 1 }}</template>
+        </el-table-column>
         <el-table-column :label="t('projects.table.name')" min-width="240">
           <template #default="{ row }">
             <div class="project-name-cell">
@@ -167,31 +170,20 @@ onMounted(load)
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column
-          :label="t('projects.table.company')"
-          prop="companyName"
-          min-width="160"
-        />
-        <el-table-column :label="t('projects.table.position')" min-width="160">
-          <template #default="{ row }">
-            {{ row.projectType === 'case_interview' ? row.caseTitle : row.jobTitle }}
-          </template>
+        <el-table-column :label="t('projects.table.companyAddress')" min-width="200">
+          <template #default="{ row }">{{ formatAddressArea(row.companyAddress) }}</template>
         </el-table-column>
         <el-table-column :label="t('projects.table.rounds')" width="110">
           <template #default="{ row }">{{ row.roundCount }} / 3</template>
         </el-table-column>
-        <el-table-column :label="t('projects.table.nextInterview')" width="130">
-          <template #default="{ row }">{{ formatDate(row.nextInterviewDate) }}</template>
+        <el-table-column :label="t('projects.table.nextInterview')" width="175">
+          <template #default="{ row }">{{ formatInterview(row.nextInterviewDate, row.nextInterviewTime) }}</template>
+        </el-table-column>
+        <el-table-column :label="t('projects.table.applicationPlatform')" min-width="170">
+          <template #default="{ row }">{{ row.applicationPlatform || '—' }}</template>
         </el-table-column>
         <el-table-column :label="t('projects.table.updatedAt')" width="170">
           <template #default="{ row }">{{ formatDateTime(row.updatedAt) }}</template>
-        </el-table-column>
-        <el-table-column :label="t('projects.table.actions')" width="100" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click.stop="openProject(row)">
-              {{ t('projects.table.open') }}
-            </el-button>
-          </template>
         </el-table-column>
 
         <template #empty>

@@ -70,9 +70,12 @@
 | `projectName` * | string | `company_name` + 現在の種別名称 |
 | `projectType` | string | `project.project_type` |
 | `companyName` | string | `project.company_name` |
+| `companyAddress` | string/null | `project.company_address` |
+| `applicationPlatform` | string/null | `project.application_platform` |
 | `jobTitle` / `caseTitle` | string/null | 対応フィールド |
 | `roundCount` * | number | プロジェクトのラウンド数 |
 | `nextInterviewDate` | string/null | `interview_date >= 今日` の最小値；なければ null |
+| `nextInterviewTime` | string/null | 同日の最も早い開始時刻 HH:mm |
 | `updatedAt` | string | `project.updated_at` |
 
 **`Project`**
@@ -82,6 +85,7 @@
 | `id` | number | `project.id` |
 | `projectType` | string | `project.project_type` |
 | `companyName` | string | `project.company_name` |
+| `applicationPlatform` | string/null | `project.application_platform` |
 | `companyNature` | string/null | `project.company_nature` |
 | `companyAddress` | string/null | `project.company_address` |
 | `companyScope` | string/null | `project.company_scope` |
@@ -110,6 +114,8 @@
 | `roundNo` | number | `project_round.round_no` |
 | `name` | string | `project_round.name` |
 | `interviewDate` | string | `project_round.interview_date` |
+| `interviewTime` | string/null | `project_round.interview_time` (HH:mm) |
+| `interviewUrl` | string/null | `project_round.interview_url` |
 | `plannedDurationMinutes` | number | `project_round.planned_duration_minutes` |
 | `status` * | string | `not_recorded` / `recorded` / `reviewed` |
 | `qaCount` * | number | 当該ラウンドの Q&A 数 |
@@ -500,6 +506,7 @@
 |---|---|---|---|
 | `projectType` | string | はい | `company_interview` / `case_interview` |
 | `companyName` | string | はい | 1–200、非空白 |
+| `applicationPlatform` | string/null | いいえ | 0–100 |
 | `companyNature` | string | いいえ | 0–100 |
 | `companyAddress` | string | いいえ | 0–300 |
 | `companyScope` | string | いいえ | 0–100000 |
@@ -565,6 +572,8 @@
 |---|---|---|---|
 | `name` | string | いいえ | 1–50；既定は「第 N ラウンド」 |
 | `interviewDate` | string | はい | `YYYY-MM-DD` |
+| `interviewTime` | string/null | 任意 | HH:mm。PATCH で null を指定するとクリア |
+| `interviewUrl` | string/null | 任意 | HTTP/HTTPS、最大2048文字。PATCH では省略で維持、null または空文字でクリア |
 | `plannedDurationMinutes` | number | はい | 1–1440 |
 
 - ルール：サーバーが次の `roundNo`（1–3）を割り当て、クライアント指定不可；最大 3 ラウンド；プロジェクトの更新日時を書き戻す。
@@ -580,7 +589,7 @@
 #### API-M1-10 ラウンド編集
 
 - `PATCH /projects/{projectId}/rounds/{roundId}`
-- リクエストボディ：`name` / `interviewDate` / `plannedDurationMinutes` の一部または全部；`roundNo` は変更不可。
+- リクエストボディ：`name` / `interviewDate` / `interviewTime` / `interviewUrl` / `plannedDurationMinutes` の一部または全部；`roundNo` は変更不可。
 - レスポンス `200`：`Round`。
 - エラー：`400 VALIDATION_ERROR`、`404 ROUND_NOT_FOUND`。
 

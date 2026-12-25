@@ -25,6 +25,7 @@ const baseline = ref('')
 
 const form = reactive({
   projectType: 'company_interview' as ProjectType,
+  applicationPlatform: '',
   companyName: '',
   companyNature: '',
   companyAddress: '',
@@ -78,6 +79,7 @@ async function load() {
   try {
     const project = await projectApi.get(projectId.value)
     form.projectType = project.projectType
+    form.applicationPlatform = project.applicationPlatform ?? ''
     form.companyName = project.companyName
     form.companyNature = project.companyNature ?? ''
     form.companyAddress = project.companyAddress ?? ''
@@ -102,6 +104,7 @@ async function submit() {
 
   const payload: ProjectPayload = {
     projectType: form.projectType,
+    applicationPlatform: form.applicationPlatform.trim() || null,
     companyName: form.companyName,
     companyNature: form.companyNature,
     companyAddress: form.companyAddress,
@@ -219,6 +222,14 @@ onMounted(load)
           </el-radio-group>
         </el-form-item>
         <p class="hint">{{ t('projects.form.typeChangeHint') }}</p>
+        <el-form-item :label="t('projects.form.applicationPlatform')" prop="applicationPlatform">
+          <el-input
+            v-model="form.applicationPlatform"
+            maxlength="100"
+            clearable
+            :placeholder="t('projects.form.placeholders.applicationPlatform')"
+          />
+        </el-form-item>
       </el-card>
 
       <el-card shadow="never" class="page-card">

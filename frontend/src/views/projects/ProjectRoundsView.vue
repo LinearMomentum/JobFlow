@@ -5,10 +5,11 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import ProjectDetailHeader from '@/components/domain/ProjectDetailHeader.vue'
+import InterviewLink from '@/components/domain/InterviewLink.vue'
 import RoundFormDialog from '@/components/domain/RoundFormDialog.vue'
 import { projectApi } from '@/api/projects'
 import type { Project, Round } from '@/types/project'
-import { formatDate } from '@/utils/date'
+import { formatInterview } from '@/utils/date'
 import { errorMessage } from '@/utils/error'
 import { roundStatusTagType } from '@/utils/project'
 
@@ -134,13 +135,16 @@ onMounted(load)
           <el-table-column :label="t('projects.rounds.columns.round')" min-width="150">
             <template #default="{ row }">{{ row.name }}</template>
           </el-table-column>
-          <el-table-column :label="t('projects.rounds.columns.date')" width="130">
-            <template #default="{ row }">{{ formatDate(row.interviewDate) }}</template>
+          <el-table-column :label="t('projects.rounds.columns.date')" width="175">
+            <template #default="{ row }">{{ formatInterview(row.interviewDate, row.interviewTime) }}</template>
           </el-table-column>
           <el-table-column :label="t('projects.rounds.columns.duration')" width="120">
             <template #default="{ row }">
               {{ t('projects.rounds.durationValue', { n: row.plannedDurationMinutes }) }}
             </template>
+          </el-table-column>
+          <el-table-column :label="t('projects.rounds.link')" width="140">
+            <template #default="{ row }"><InterviewLink :url="row.interviewUrl" /></template>
           </el-table-column>
           <el-table-column :label="t('projects.rounds.columns.status')" width="110">
             <template #default="{ row }">

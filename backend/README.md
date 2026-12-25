@@ -52,6 +52,8 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 ## 构建与测试
 
+项目与轮次接口回归测试需要 Docker。在 `backend/` 下运行 `mvn -Dtest=ProjectApiIntegrationTest test`，Testcontainers 会启动独立的 PostgreSQL 测试库。
+
 ```powershell
 mvn clean test
 mvn clean package
@@ -85,7 +87,7 @@ src/main/java/com/jobflow/
 ## 数据库迁移
 
 - Flyway 迁移目录：`src/main/resources/db/migration`
-- 初始基线：`V1__init.sql`；后续变更通过 `V2`–`V5` 等迁移追加
+- 初始基线：`V1__init.sql`；后续变更通过 `V2`–`V8` 迁移追加（V6 面试时刻、V7 应聘平台、V8 面试链接）
 - 项目根目录 `schema.sql` 为当前完整 schema，供阅读和新建库参考
 - 应用启动时自动执行迁移；请勿同时手动执行 `schema.sql`，避免与 Flyway 冲突。
 

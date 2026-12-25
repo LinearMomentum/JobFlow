@@ -69,13 +69,13 @@ export default {
     table: {
       name: 'プロジェクト名',
       type: '種別',
-      company: 'クライアント企業',
-      position: 'ポジション / 案件',
+      applicationPlatform: '応募経路',
+      companyAddress: '所在地',
       rounds: 'ラウンド進捗',
       nextInterview: '次回面接',
       updatedAt: '最終更新',
       actions: '操作',
-      open: '開く'
+      number: '番号'
     },
     empty: {
       noProjects: 'プロジェクトがありません',
@@ -306,6 +306,7 @@ export default {
       unsavedConfirm: '保存されていない変更があります。ページを離れますか？'
     },
     form: {
+      applicationPlatform: '応募経路',
       typeSection: 'プロジェクト種別',
       typeHint: '種別によりポジション情報または案件情報を入力します',
       companySection: 'クライアント企業情報',
@@ -325,6 +326,7 @@ export default {
       required: '必須',
       optional: '任意',
       placeholders: {
+        applicationPlatform: '例：リクルートエージェント、paiza',
         companyName: '例：株式会社サンプルテック',
         companyNature: '例：自社開発 / SES / 受託開発',
         companyAddress: '例：東京都渋谷区…',
@@ -357,7 +359,7 @@ export default {
       limitReached: '3 回の上限に達しました',
       columns: {
         round: 'ラウンド',
-        date: '面接日',
+        date: '面接日時',
         duration: '予定時間',
         status: '状態',
         actions: '操作'
@@ -373,6 +375,10 @@ export default {
       createTitle: 'ラウンド追加',
       name: 'ラウンド名',
       date: '面接日',
+      time: '開始時刻（任意）',
+      link: '面接リンク',
+      nextLink: '次回面接リンク',
+      invalidUrl: '有効な HTTP または HTTPS の URL を 2048 文字以内で入力してください。',
       duration: '予定時間（分）',
       defaultName: '第 {n} 回',
       save: '保存',

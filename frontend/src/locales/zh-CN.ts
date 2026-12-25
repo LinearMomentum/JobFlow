@@ -69,13 +69,13 @@ export default {
     table: {
       name: '项目名称',
       type: '项目类型',
-      company: '客户公司',
-      position: '岗位 / 案件',
+      applicationPlatform: '应聘平台',
+      companyAddress: '公司地址',
       rounds: '轮次进度',
       nextInterview: '下一轮面试',
       updatedAt: '最近更新',
       actions: '操作',
-      open: '打开'
+      number: '编号'
     },
     empty: {
       noProjects: '还没有项目',
@@ -304,6 +304,7 @@ export default {
       unsavedConfirm: '有未保存的修改，确定离开当前页面吗？'
     },
     form: {
+      applicationPlatform: '应聘平台',
       typeSection: '项目类型',
       typeHint: '项目类型决定岗位信息或案件信息的填写方式',
       companySection: '客户公司信息',
@@ -323,6 +324,7 @@ export default {
       required: '必填',
       optional: '选填',
       placeholders: {
+        applicationPlatform: '例：リクルートエージェント、paiza',
         companyName: '例：株式会社サンプルテック',
         companyNature: '例：自社開発 / SES / 受託開発',
         companyAddress: '例：東京都渋谷区…',
@@ -355,7 +357,7 @@ export default {
       limitReached: '已达 3 轮上限',
       columns: {
         round: '轮次',
-        date: '面试日期',
+        date: '面试时间',
         duration: '计划时长',
         status: '状态',
         actions: '操作'
@@ -371,6 +373,10 @@ export default {
       createTitle: '添加轮次',
       name: '轮次名称',
       date: '面试日期',
+      time: '开始时间（选填）',
+      link: '面试链接',
+      nextLink: '下一轮面试链接',
+      invalidUrl: '请输入有效的 HTTP 或 HTTPS 链接，最多 2048 个字符。',
       duration: '计划时长（分钟）',
       defaultName: '第 {n} 轮',
       save: '保存',

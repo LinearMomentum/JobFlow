@@ -87,8 +87,30 @@ class ProjectApiIntegrationTest {
         long projectId = project.path("id").asLong();
         JsonNode detail = perform(get(PROJECTS + "/" + projectId), 200).path("data");
         assertThat(detail.path("id").asLong()).isEqualTo(projectId);
+        assertThat(detail.path("applicationPlatform").isNull()).isTrue();
         assertThat(detail.path("companyName").asText()).isEqualTo("Acme");
         assertThat(detail.path("jobTitle").asText()).isEqualTo("Java Engineer");
+    }
+
+    @Test
+    void applicationPlatform_canBeCreatedEditedAndCleared() throws Exception {
+        JsonNode project = perform(post(PROJECTS).contentType(JSON).content("""
+                {"projectType":"company_interview","companyName":"Acme","jobTitle":"Dev",
+                 "jobDescription":"Java","companyAddress":"Tokyo","applicationPlatform":" paiza "}
+                """), 201).path("data").path("project");
+        assertThat(project.path("applicationPlatform").asText()).isEqualTo("paiza");
+        String url = PROJECTS + "/" + project.path("id").asLong();
+        perform(patch(url).contentType(JSON).content("""
+                {"applicationPlatform":"リクルートエージェント"}
+                """), 200);
+        JsonNode item = perform(get(PROJECTS), 200).path("data").path("items").get(0);
+        assertThat(item.path("companyAddress").asText()).isEqualTo("Tokyo");
+        assertThat(item.path("applicationPlatform").asText()).isEqualTo("リクルートエージェント");
+        assertThat(item.path("companyName").asText()).isEqualTo("Acme");
+        perform(patch(url).contentType(JSON).content(objectMapper.writeValueAsString(
+                Map.of("applicationPlatform", "x".repeat(101)))), 400);
+        perform(patch(url).contentType(JSON).content("{\"applicationPlatform\":null}"), 200);
+        assertThat(perform(get(url), 200).path("data").path("applicationPlatform").isNull()).isTrue();
     }
 
     @Test
@@ -204,7 +226,11 @@ class ProjectApiIntegrationTest {
         long earlyProjectId = createCompanyProject("Early", "Java Engineer")
                 .path("project").path("id").asLong();
         createRound(earlyProjectId, "Past", today.minusDays(5).toString(), 60);
-        createRound(earlyProjectId, "Next", today.plusDays(10).toString(), 60);
+        JsonNode next = perform(post(PROJECTS + "/" + earlyProjectId + "/rounds")
+                .contentType(JSON).content(objectMapper.writeValueAsString(Map.of(
+                        "interviewDate", today.plusDays(10).toString(), "interviewTime", "14:30",
+                        "plannedDurationMinutes", 60))), 201).path("data");
+        assertThat(next.path("interviewTime").asText()).isEqualTo("14:30");
         createRound(earlyProjectId, "Later", today.plusDays(30).toString(), 60);
 
         long lateProjectId = createCompanyProject("Late", "Kotlin Engineer")
@@ -218,6 +244,8 @@ class ProjectApiIntegrationTest {
         JsonNode items = perform(get(PROJECTS), 200).path("data").path("items");
         assertThat(items.size()).isEqualTo(3);
         assertThat(items.get(0).path("companyName").asText()).isEqualTo("Early");
+        assertThat(items.get(0).path("nextInterviewTime").asText()).isEqualTo("14:30");
+        assertThat(items.get(1).path("nextInterviewTime").isNull()).isTrue();
         assertThat(items.get(0).path("nextInterviewDate").asText())
                 .isEqualTo(today.plusDays(10).toString());
         assertThat(items.get(1).path("companyName").asText()).isEqualTo("Late");
@@ -270,6 +298,47 @@ class ProjectApiIntegrationTest {
     // ------------------------------------------------------------------
 
     @Test
+    void listKeepsFullAddressAndUsesEarliestTimeOnSameDay() throws Exception {
+        long id = createCompanyProject("Test", "Dev").path("project").path("id").asLong();
+        String path = PROJECTS + "/" + id;
+        String address = "〒107-0062 東京都港区南青山３－５－１０";
+        perform(patch(path).contentType(JSON).content(objectMapper.writeValueAsString(
+                Map.of("companyAddress", address, "applicationPlatform", "paiza"))), 200);
+        String date = LocalDate.now().plusDays(2).toString();
+        createRound(id, "Unscheduled", date, 60);
+        for (String time : List.of("15:00", "09:05")) {
+            perform(post(path + "/rounds").contentType(JSON).content(objectMapper.writeValueAsString(
+                    Map.of("interviewDate", date, "interviewTime", time, "plannedDurationMinutes", 60))), 201);
+        }
+        JsonNode item = perform(get(PROJECTS), 200).path("data").path("items").get(0);
+        assertThat(item.path("companyAddress").asText()).isEqualTo(address);
+        assertThat(item.path("applicationPlatform").asText()).isEqualTo("paiza");
+        assertThat(item.path("nextInterviewDate").asText()).isEqualTo(date);
+        assertThat(item.path("nextInterviewTime").asText()).isEqualTo("09:05");
+    }
+
+    @Test
+    void interviewLinksAreScopedToEachRound() throws Exception {
+        long id = createCompanyProject("Acme", "Dev").path("project").path("id").asLong();
+        String path = PROJECTS + "/" + id;
+        String link = "https://meet.example.com/abc?key=123&lang=ja";
+        JsonNode round = perform(post(path + "/rounds").contentType(JSON)
+                .content(objectMapper.writeValueAsString(Map.of("interviewDate", "2028-01-12",
+                        "plannedDurationMinutes", 60, "interviewUrl", link))), 201).path("data");
+        String url = path + "/rounds/" + round.path("id").asLong();
+        createRound(id, "Second", "2028-01-13", 60);
+        JsonNode rounds = perform(get(path + "/overview"), 200).path("data").path("rounds");
+        assertThat(rounds.get(0).path("interviewUrl").asText()).isEqualTo(link);
+        assertThat(rounds.get(1).path("interviewUrl").isNull()).isTrue();
+        perform(patch(url).contentType(JSON).content("""
+                {"interviewUrl":"javascript:alert(1)"}
+                """), 400);
+        assertThat(perform(patch(url).contentType(JSON).content("""
+                {"interviewUrl":null}
+                """), 200).path("data").path("interviewUrl").isNull()).isTrue();
+    }
+
+    @Test
     void rounds_crudAndLimitAndNumberReuse() throws Exception {
         long projectId = createCompanyProject("Acme", "Java Engineer").path("project").path("id").asLong();
 
@@ -310,6 +379,13 @@ class ProjectApiIntegrationTest {
         assertThat(afterUpdate.path("name").asText()).isEqualTo("Second Updated");
         assertThat(afterUpdate.path("interviewDate").asText()).isEqualTo("2026-12-09");
         assertThat(afterUpdate.path("plannedDurationMinutes").asInt()).isEqualTo(100);
+
+        String url = PROJECTS + "/" + projectId + "/rounds/" + secondRoundId;
+        perform(patch(url).contentType(JSON).content("{\"interviewTime\":\"24:00\"}"), 400);
+        assertThat(perform(patch(url).contentType(JSON).content("{\"interviewTime\":\"09:05\"}"), 200)
+                .path("data").path("interviewTime").asText()).isEqualTo("09:05");
+        assertThat(perform(patch(url).contentType(JSON).content("{\"interviewTime\":null}"), 200)
+                .path("data").path("interviewTime").isNull()).isTrue();
 
         Map<String, Object> invalidDate = Map.of("interviewDate", "2026/12/09");
         JsonNode dateError = perform(patch(PROJECTS + "/" + projectId + "/rounds/" + secondRoundId)

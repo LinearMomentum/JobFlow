@@ -1,6 +1,8 @@
 package com.jobflow.project.api;
 
+import java.net.URI;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,7 +34,7 @@ import com.jobflow.project.domain.ProjectRound;
 public final class ProjectApiMapper {
 
     private static final Set<String> PROJECT_PATCH_FIELDS = Set.of(
-            "projectType", "companyName", "companyNature", "companyAddress", "companyScope",
+            "projectType", "companyName", "applicationPlatform", "companyNature", "companyAddress", "companyScope",
             "jobTitle", "jobDescription", "caseTitle", "caseDescription");
 
     private ProjectApiMapper() {
@@ -45,10 +47,13 @@ public final class ProjectApiMapper {
                 project.projectName(),
                 project.getProjectType(),
                 project.getCompanyName(),
+                project.getCompanyAddress(),
+                project.getApplicationPlatform(),
                 project.getJobTitle(),
                 project.getCaseTitle(),
                 entry.roundCount(),
                 entry.nextInterviewDate(),
+                entry.nextInterviewTime(),
                 project.getUpdatedAt());
     }
 
@@ -61,6 +66,7 @@ public final class ProjectApiMapper {
                 project.getId(),
                 project.getProjectType(),
                 project.getCompanyName(),
+                project.getApplicationPlatform(),
                 project.getCompanyNature(),
                 project.getCompanyAddress(),
                 project.getCompanyScope(),
@@ -82,6 +88,8 @@ public final class ProjectApiMapper {
                 round.getRoundNo(),
                 round.getName(),
                 round.getInterviewDate(),
+                round.getInterviewTime() == null ? null : round.getInterviewTime().toString(),
+                round.getInterviewUrl(),
                 round.getPlannedDurationMinutes(),
                 view.status(),
                 view.qaCount(),
@@ -160,6 +168,17 @@ public final class ProjectApiMapper {
                 throw validationError("interviewDate", "格式必须为 YYYY-MM-DD");
             }
         }
+        if (body.has("interviewUrl")) {
+            JsonNode node = body.get("interviewUrl");
+            if (!node.isNull() && !node.isTextual()) {
+                throw validationError("interviewUrl", "必须为字符串或 null");
+            }
+            fields.put("interviewUrl", parseInterviewUrl(node.textValue()));
+        }
+        if (body.has("interviewTime")) {
+            JsonNode node = body.get("interviewTime");
+            fields.put("interviewTime", node.isNull() ? null : parseTime(node.asText()));
+        }
         if (body.has("plannedDurationMinutes")) {
             JsonNode node = body.get("plannedDurationMinutes");
             if (node.isNull()) {
@@ -171,6 +190,36 @@ public final class ProjectApiMapper {
             }
         }
         return new RoundPatch(fields);
+    }
+
+    static String parseInterviewUrl(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String url = value.strip();
+        if (url.length() > 2048) {
+            throw validationError("interviewUrl", "面试链接不能超过 2048 个字符");
+        }
+        try {
+            URI uri = URI.create(url);
+            if (("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                    && uri.getHost() != null && uri.getUserInfo() == null && uri.getPort() <= 65535) {
+                return url;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Avoid exposing the meeting URL in error details.
+        }
+        throw validationError("interviewUrl", "请输入有效的 HTTP 或 HTTPS 面试链接");
+    }
+
+    static LocalTime parseTime(String value) {
+        if (value == null) {
+            return null;
+        }
+        if (!value.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) {
+            throw validationError("interviewTime", "格式必须为 HH:mm");
+        }
+        return LocalTime.parse(value);
     }
 
     private static BusinessException validationError(String field, String reason) {

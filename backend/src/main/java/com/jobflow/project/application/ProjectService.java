@@ -37,6 +37,7 @@ public class ProjectService {
     private static final Logger log = LoggerFactory.getLogger(ProjectService.class);
 
     private static final int MAX_COMPANY_NAME = 200;
+    private static final int MAX_APPLICATION_PLATFORM = 100;
     private static final int MAX_COMPANY_NATURE = 100;
     private static final int MAX_COMPANY_ADDRESS = 300;
     private static final int MAX_TITLE = 200;
@@ -87,7 +88,7 @@ public class ProjectService {
                 .collect(Collectors.toMap(Project::getId, project -> project));
         Map<Long, Long> roundCounts = roundRepository.countByProjectIds(projectIds);
         return rows.map(row -> new ProjectListEntry(projects.get(row.id()),
-                roundCounts.getOrDefault(row.id(), 0L), row.nextInterviewDate()));
+                roundCounts.getOrDefault(row.id(), 0L), row.nextInterviewDate(), row.nextInterviewTime()));
     }
 
     @Transactional(readOnly = true)
@@ -101,6 +102,7 @@ public class ProjectService {
         Project project = Project.create(
                 trimToNull(command.projectType()),
                 trimToNull(command.companyName()),
+                trimToNull(command.applicationPlatform()),
                 trimToNull(command.companyNature()),
                 trimToNull(command.companyAddress()),
                 trimToNull(command.companyScope()),
@@ -200,6 +202,9 @@ public class ProjectService {
         if (fields.containsKey("companyName")) {
             project.setCompanyName(trimToNull(fields.get("companyName")));
         }
+        if (fields.containsKey("applicationPlatform")) {
+            project.setApplicationPlatform(trimToNull(fields.get("applicationPlatform")));
+        }
         if (fields.containsKey("companyNature")) {
             project.setCompanyNature(trimToNull(fields.get("companyNature")));
         }
@@ -231,6 +236,7 @@ public class ProjectService {
                     "项目类型必须为 company_interview 或 case_interview"));
         }
         checkText(details, "companyName", project.getCompanyName(), MAX_COMPANY_NAME, true);
+        checkText(details, "applicationPlatform", project.getApplicationPlatform(), MAX_APPLICATION_PLATFORM, false);
         checkText(details, "companyNature", project.getCompanyNature(), MAX_COMPANY_NATURE, false);
         checkText(details, "companyAddress", project.getCompanyAddress(), MAX_COMPANY_ADDRESS, false);
         checkText(details, "companyScope", project.getCompanyScope(), MAX_LONG_TEXT, false);

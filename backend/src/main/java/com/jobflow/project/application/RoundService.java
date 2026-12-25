@@ -1,6 +1,7 @@
 package com.jobflow.project.application;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -80,6 +81,8 @@ public class RoundService {
 
         ProjectRound round = ProjectRound.create(projectId, roundNo, name,
                 command.interviewDate(), command.plannedDurationMinutes());
+        round.setInterviewTime(command.interviewTime());
+        round.setInterviewUrl(command.interviewUrl());
         ProjectRound saved = roundRepository.save(round);
         projectService.touchProject(project);
         return new RoundView(saved, 0, false);
@@ -142,6 +145,12 @@ public class RoundService {
             } else {
                 round.setName(text.trim());
             }
+        }
+        if (fields.containsKey("interviewUrl")) {
+            round.setInterviewUrl((String) fields.get("interviewUrl"));
+        }
+        if (fields.containsKey("interviewTime")) {
+            round.setInterviewTime((LocalTime) fields.get("interviewTime"));
         }
         if (fields.containsKey("interviewDate")) {
             Object value = fields.get("interviewDate");

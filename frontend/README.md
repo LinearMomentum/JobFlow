@@ -31,6 +31,8 @@ npm run build
 npm run test
 ```
 
+在 `frontend/` 下运行 `npm test -- projectScreens addressArea interviewLink` 可单独检查项目列表、地址缩写、概览和会议链接。页面测试使用模拟接口数据，无需启动后端。
+
 ## 目录说明
 
 ```text

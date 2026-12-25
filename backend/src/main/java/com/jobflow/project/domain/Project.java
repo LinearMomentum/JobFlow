@@ -30,6 +30,9 @@ public class Project {
     @Column(name = "company_name", nullable = false, length = 200)
     private String companyName;
 
+    @Column(name = "application_platform", length = 100)
+    private String applicationPlatform;
+
     @Column(name = "company_nature", length = 100)
     private String companyNature;
 
@@ -65,12 +68,14 @@ public class Project {
     protected Project() {
     }
 
-    public static Project create(String projectType, String companyName, String companyNature,
+    public static Project create(String projectType, String companyName, String applicationPlatform,
+            String companyNature,
             String companyAddress, String companyScope, String jobTitle, String jobDescription,
             String caseTitle, String caseDescription) {
         Project project = new Project();
         project.projectType = projectType;
         project.companyName = companyName;
+        project.applicationPlatform = applicationPlatform;
         project.companyNature = companyNature;
         project.companyAddress = companyAddress;
         project.companyScope = companyScope;
@@ -114,6 +119,14 @@ public class Project {
 
     public void setCompanyName(String companyName) {
         this.companyName = companyName;
+    }
+
+    public String getApplicationPlatform() {
+        return applicationPlatform;
+    }
+
+    public void setApplicationPlatform(String applicationPlatform) {
+        this.applicationPlatform = applicationPlatform;
     }
 
     public String getCompanyNature() {

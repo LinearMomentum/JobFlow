@@ -45,7 +45,8 @@ public class RoundController {
     public ResponseEntity<ApiResponse<RoundResponse>> create(@PathVariable long projectId,
             @Valid @RequestBody RoundCreateRequest request) {
         RoundCommand command = new RoundCommand(
-                request.name(), request.interviewDate(), request.plannedDurationMinutes());
+                request.name(), request.interviewDate(), ProjectApiMapper.parseTime(request.interviewTime()),
+                ProjectApiMapper.parseInterviewUrl(request.interviewUrl()), request.plannedDurationMinutes());
         RoundView view = roundService.create(projectId, command);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok(ProjectApiMapper.toRound(view)));

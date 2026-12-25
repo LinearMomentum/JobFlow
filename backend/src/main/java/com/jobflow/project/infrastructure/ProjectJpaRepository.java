@@ -19,11 +19,16 @@ public interface ProjectJpaRepository extends JpaRepository<Project, Long> {
      */
     @Query(value = """
             select p.id as "id",
-                   (select min(r.interview_date)
-                    from project_round r
-                    where r.project_id = p.id
-                      and r.interview_date >= current_date) as "nextInterviewDate"
+                   upcoming.interview_date as "nextInterviewDate",
+                   to_char(upcoming.interview_time, 'HH24:MI') as "nextInterviewTime"
             from project p
+            left join lateral (
+                select r.interview_date, r.interview_time
+                from project_round r
+                where r.project_id = p.id and r.interview_date >= current_date
+                order by r.interview_date, r.interview_time nulls last
+                limit 1
+            ) upcoming on true
             where (cast(:keyword as text) is null
                    or lower(p.company_name) like cast(:keyword as text)
                    or lower(p.job_title) like cast(:keyword as text)
@@ -51,5 +56,7 @@ public interface ProjectJpaRepository extends JpaRepository<Project, Long> {
         Long getId();
 
         LocalDate getNextInterviewDate();
+
+        String getNextInterviewTime();
     }
 }

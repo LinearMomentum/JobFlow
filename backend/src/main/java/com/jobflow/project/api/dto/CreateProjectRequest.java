@@ -14,6 +14,9 @@ public record CreateProjectRequest(
         @Size(max = 200, message = "公司名称长度不能超过 200 个字符")
         String companyName,
 
+        @Size(max = 100, message = "应聘平台不能超过 100 个字符")
+        String applicationPlatform,
+
         @Size(max = 100, message = "公司性质长度不能超过 100 个字符")
         String companyNature,
 

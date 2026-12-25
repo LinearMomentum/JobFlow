@@ -1,3 +1,7 @@
+export function formatInterview(date?: string | null, time?: string | null): string {
+  return date && time ? date + ' ' + time : formatDate(date)
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, '0')
 }

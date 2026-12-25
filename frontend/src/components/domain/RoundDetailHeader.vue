@@ -3,7 +3,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import type { Project, Round } from '@/types/project'
-import { formatDate } from '@/utils/date'
+import { formatInterview } from '@/utils/date'
 import { roundStatusTagType } from '@/utils/project'
 
 type TabName = 'reverse' | 'interview' | 'review'
@@ -46,7 +46,7 @@ function onTabChange(name: string | number) {
         </div>
         <h2 class="project-hero-title">{{ round.name }}</h2>
         <p class="project-hero-subtitle">
-          {{ formatDate(round.interviewDate) }} ·
+          {{ formatInterview(round.interviewDate, round.interviewTime) }} ·
           {{ t('projects.rounds.durationValue', { n: round.plannedDurationMinutes }) }} ·
           {{ project.companyName }}
         </p>

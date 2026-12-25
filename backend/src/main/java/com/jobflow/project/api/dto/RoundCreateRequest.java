@@ -13,6 +13,8 @@ public record RoundCreateRequest(
 
         @NotNull(message = "面试日期不能为空")
         LocalDate interviewDate,
+        String interviewTime,
+        String interviewUrl,
 
         @NotNull(message = "计划时长不能为空")
         @Min(value = 1, message = "计划时长必须为 1–1440 分钟")

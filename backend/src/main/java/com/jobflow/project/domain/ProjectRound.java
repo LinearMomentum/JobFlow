@@ -2,6 +2,10 @@ package com.jobflow.project.domain;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -34,6 +38,14 @@ public class ProjectRound {
 
     @Column(name = "interview_date", nullable = false)
     private LocalDate interviewDate;
+
+    // Bind the local clock time directly so JDBC does not shift it to UTC.
+    @JdbcTypeCode(SqlTypes.LOCAL_TIME)
+    @Column(name = "interview_time")
+    private LocalTime interviewTime;
+
+    @Column(name = "interview_url", length = 2048)
+    private String interviewUrl;
 
     @Column(name = "planned_duration_minutes", nullable = false)
     private Integer plannedDurationMinutes;
@@ -84,6 +96,22 @@ public class ProjectRound {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getInterviewUrl() {
+        return interviewUrl;
+    }
+
+    public void setInterviewUrl(String interviewUrl) {
+        this.interviewUrl = interviewUrl;
+    }
+
+    public LocalTime getInterviewTime() {
+        return interviewTime;
+    }
+
+    public void setInterviewTime(LocalTime interviewTime) {
+        this.interviewTime = interviewTime;
     }
 
     public LocalDate getInterviewDate() {

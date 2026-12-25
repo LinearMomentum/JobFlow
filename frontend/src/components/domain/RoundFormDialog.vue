@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 
+import { isInterviewUrl } from '@/utils/interviewLink'
 import { projectApi } from '@/api/projects'
 import type { Round, RoundPayload } from '@/types/project'
 import { errorMessage } from '@/utils/error'
@@ -28,6 +29,8 @@ const saving = ref(false)
 const form = reactive({
   name: '',
   interviewDate: '',
+  interviewTime: null as string | null,
+  interviewUrl: '',
   plannedDurationMinutes: 60 as number | undefined
 })
 
@@ -40,6 +43,13 @@ const rules = computed<FormRules>(() => ({
   interviewDate: [
     { required: true, message: t('projects.validation.dateRequired'), trigger: 'change' }
   ],
+  interviewUrl: [{
+    validator: (_, value: string, done) => {
+      const url = value.trim()
+      done(!url || isInterviewUrl(url) ? undefined : new Error(t('projects.rounds.invalidUrl')))
+    },
+    trigger: 'blur'
+  }],
   plannedDurationMinutes: [
     { required: true, message: t('projects.validation.durationRequired'), trigger: 'change' }
   ]
@@ -49,6 +59,8 @@ function resetForm() {
   form.name = props.round?.name
     ?? t('projects.rounds.defaultName', { n: props.nextRoundNo })
   form.interviewDate = props.round?.interviewDate ?? ''
+  form.interviewTime = props.round?.interviewTime ?? null
+  form.interviewUrl = props.round?.interviewUrl ?? ''
   form.plannedDurationMinutes = props.round?.plannedDurationMinutes ?? 60
   formRef.value?.clearValidate()
 }
@@ -92,6 +104,8 @@ async function submit() {
   const payload: RoundPayload = {
     name: form.name.trim(),
     interviewDate: form.interviewDate,
+    interviewTime: form.interviewTime || null,
+    interviewUrl: form.interviewUrl.trim() || null,
     plannedDurationMinutes: form.plannedDurationMinutes ?? 60
   }
 
@@ -133,6 +147,18 @@ async function submit() {
           style="width: 100%"
           @update:model-value="onDateChange"
         />
+      </el-form-item>
+      <el-form-item :label="t('projects.rounds.time')" prop="interviewTime">
+        <el-time-picker
+          v-model="form.interviewTime"
+          format="HH:mm"
+          value-format="HH:mm"
+          placeholder="HH:mm"
+          style="width: 100%"
+        />
+      </el-form-item>
+      <el-form-item :label="t('projects.rounds.link')" prop="interviewUrl">
+        <el-input v-model="form.interviewUrl" clearable placeholder="https://…" />
       </el-form-item>
       <el-form-item :label="t('projects.rounds.duration')" prop="plannedDurationMinutes">
         <el-input-number

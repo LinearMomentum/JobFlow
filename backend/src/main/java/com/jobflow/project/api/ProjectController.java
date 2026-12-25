@@ -73,6 +73,7 @@ public class ProjectController {
         ProjectCommand command = new ProjectCommand(
                 request.projectType(),
                 request.companyName(),
+                request.applicationPlatform(),
                 request.companyNature(),
                 request.companyAddress(),
                 request.companyScope(),

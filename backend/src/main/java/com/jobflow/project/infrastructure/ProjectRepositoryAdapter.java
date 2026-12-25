@@ -52,7 +52,7 @@ public class ProjectRepositoryAdapter implements ProjectRepository {
                 ? null
                 : "%" + keyword.toLowerCase(Locale.ROOT) + "%";
         return jpaRepository.search(pattern, projectType, pageable)
-                .map(row -> new ProjectListRow(row.getId(), row.getNextInterviewDate()));
+                .map(row -> new ProjectListRow(row.getId(), row.getNextInterviewDate(), row.getNextInterviewTime()));
     }
 
     @Override

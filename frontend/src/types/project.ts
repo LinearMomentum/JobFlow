@@ -9,10 +9,13 @@ export interface ProjectListItem {
   projectName: string
   projectType: ProjectType
   companyName: string
+  companyAddress: string | null
+  applicationPlatform: string | null
   jobTitle: string | null
   caseTitle: string | null
   roundCount: number
   nextInterviewDate: string | null
+  nextInterviewTime: string | null
   updatedAt: string
 }
 
@@ -20,6 +23,7 @@ export interface Project {
   id: number
   projectType: ProjectType
   companyName: string
+  applicationPlatform: string | null
   companyNature: string | null
   companyAddress: string | null
   companyScope: string | null
@@ -52,6 +56,8 @@ export interface Round {
   roundNo: number
   name: string
   interviewDate: string
+  interviewTime: string | null
+  interviewUrl: string | null
   plannedDurationMinutes: number
   status: RoundStatus
   qaCount: number
@@ -75,6 +81,7 @@ export interface CreateProjectResult {
 export interface ProjectPayload {
   projectType: ProjectType
   companyName: string
+  applicationPlatform?: string | null
   companyNature?: string | null
   companyAddress?: string | null
   companyScope?: string | null
@@ -87,6 +94,8 @@ export interface ProjectPayload {
 export interface RoundPayload {
   name?: string
   interviewDate: string
+  interviewTime: string | null
+  interviewUrl: string | null
   plannedDurationMinutes: number
 }
 

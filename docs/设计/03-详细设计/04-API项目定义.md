@@ -70,9 +70,12 @@
 | `projectName` * | string | `company_name` + 当前类型名称 |
 | `projectType` | string | `project.project_type` |
 | `companyName` | string | `project.company_name` |
+| `companyAddress` | string/null | `project.company_address` |
+| `applicationPlatform` | string/null | `project.application_platform` |
 | `jobTitle` / `caseTitle` | string/null | 对应字段 |
 | `roundCount` * | number | 项目轮次数 |
 | `nextInterviewDate` | string/null | `interview_date >= 今日` 的最小值；无则为 null |
+| `nextInterviewTime` | string/null | 同日最早的已填开始时间 HH:mm |
 | `updatedAt` | string | `project.updated_at` |
 
 **`Project`**
@@ -82,6 +85,7 @@
 | `id` | number | `project.id` |
 | `projectType` | string | `project.project_type` |
 | `companyName` | string | `project.company_name` |
+| `applicationPlatform` | string/null | `project.application_platform` |
 | `companyNature` | string/null | `project.company_nature` |
 | `companyAddress` | string/null | `project.company_address` |
 | `companyScope` | string/null | `project.company_scope` |
@@ -110,6 +114,8 @@
 | `roundNo` | number | `project_round.round_no` |
 | `name` | string | `project_round.name` |
 | `interviewDate` | string | `project_round.interview_date` |
+| `interviewTime` | string/null | `project_round.interview_time` (HH:mm) |
+| `interviewUrl` | string/null | `project_round.interview_url` |
 | `plannedDurationMinutes` | number | `project_round.planned_duration_minutes` |
 | `status` * | string | `not_recorded` / `recorded` / `reviewed` |
 | `qaCount` * | number | 该轮问答数 |
@@ -500,6 +506,7 @@
 |---|---|---|---|
 | `projectType` | string | 是 | `company_interview` / `case_interview` |
 | `companyName` | string | 是 | 1–200，非空白 |
+| `applicationPlatform` | string/null | 否 | 0–100 |
 | `companyNature` | string | 否 | 0–100 |
 | `companyAddress` | string | 否 | 0–300 |
 | `companyScope` | string | 否 | 0–100000 |
@@ -565,6 +572,8 @@
 |---|---|---|---|
 | `name` | string | 否 | 1–50；缺省为“第 N 轮” |
 | `interviewDate` | string | 是 | `YYYY-MM-DD` |
+| `interviewTime` | string/null | 否 | HH:mm，PATCH 显式传 null 清空 |
+| `interviewUrl` | string/null | 否 | HTTP/HTTPS，最多 2048 字符。PATCH 省略保留，null 或空字符串清空 |
 | `plannedDurationMinutes` | number | 是 | 1–1440 |
 
 - 规则：服务端分配下一个 `roundNo`（1–3），不可由客户端指定；最多 3 轮；项目更新时间回写。
@@ -580,7 +589,7 @@
 #### API-M1-10 编辑轮次
 
 - `PATCH /projects/{projectId}/rounds/{roundId}`
-- 请求体：`name` / `interviewDate` / `plannedDurationMinutes` 的部分或全部；`roundNo` 不可修改。
+- 请求体：`name` / `interviewDate` / `interviewTime` / `interviewUrl` / `plannedDurationMinutes` 的部分或全部；`roundNo` 不可修改。
 - 响应 `200`：`Round`。
 - 错误：`400 VALIDATION_ERROR`、`404 ROUND_NOT_FOUND`。
 

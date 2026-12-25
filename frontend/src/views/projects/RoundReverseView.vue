@@ -11,6 +11,7 @@ import { reverseApi } from '@/api/reverse'
 import type { AiConfig } from '@/types/ai'
 import type { Project, Round } from '@/types/project'
 import type { ReverseQuestion, ReverseQuestionList } from '@/types/reverse'
+import { formatInterview } from '@/utils/date'
 import { errorMessage } from '@/utils/error'
 
 const route = useRoute()
@@ -425,7 +426,7 @@ onMounted(load)
           </div>
         </template>
         <div v-for="entry in history" :key="entry.round.id" class="history-block">
-          <strong>{{ entry.round.name }} · {{ entry.round.interviewDate }}</strong>
+          <strong>{{ entry.round.name }} · {{ formatInterview(entry.round.interviewDate, entry.round.interviewTime) }}</strong>
           <ul v-if="entry.items.length">
             <li v-for="item in entry.items" :key="item.id">{{ item.content }}</li>
           </ul>
